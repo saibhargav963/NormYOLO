@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use NormYOLO, please cite this software."
+title: "NormYOLO: A Class-Conditional Normality Learning Framework for Open-Set Abnormality Detection in Peripheral Blood Smear Images"
+type: software
+
+authors:
+  - family-names: "Kasetty"
+    given-names: "Sai Bhargav"
+
+  - family-names: "K"
+    given-names: "Rajakumar"
+
+  - family-names: "Margret"
+    given-names: "Issac Neha"
+
+repository-code: "https://github.com/saibhargav963/NormYOLO"
+version: "1.0.0"
+date-released: 2026-11-30
