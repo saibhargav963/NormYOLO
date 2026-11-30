@@ -1,6 +1,10 @@
 # NormYOLO
 ## Class-Conditional Normality Modeling for Open-Set Abnormality Detection in Peripheral Blood Smears
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24686608.svg)](https://doi.org/10.5281/zenodo.24686608)
+
+**Zenodo DOI:** https://doi.org/10.5281/zenodo.24686608
+
 NormYOLO is a detector-conditioned framework for peripheral blood smear (PBS) analysis. It combines elastic convolution-based blood-cell detection with cell-type-specific normality modeling to identify previously unseen morphological abnormalities.
 
 The framework separates blood-cell detection from abnormality recognition. It first detects three normal base-cell categories:
