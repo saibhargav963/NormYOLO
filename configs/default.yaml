@@ -1,0 +1,369 @@
+# ============================================================
+# NormYOLO - Default Configuration
+# ============================================================
+# Research:
+# Class-Conditional Normality Modeling for Open-Set
+# Abnormality Detection in Peripheral Blood Smears
+#
+# ============================================================
+
+project:
+  name: NormYOLO
+  task: blood_cell_detection_and_open_set_abnormality_recognition
+  framework: pytorch
+  input_channels: 3
+
+# ------------------------------------------------------------
+# Reproducibility
+# ------------------------------------------------------------
+
+reproducibility:
+
+  # Engineering default; the manuscript does not report a seed.
+  seed: 42
+
+  deterministic: true
+
+  benchmark: false
+
+# ------------------------------------------------------------
+# Hardware
+# ------------------------------------------------------------
+
+hardware:
+
+  device: auto
+
+  mixed_precision: false
+
+  num_workers: 4
+
+  pin_memory: true
+
+# ------------------------------------------------------------
+# Input Configuration
+# ------------------------------------------------------------
+
+input:
+
+  image_height: 256
+  image_width: 256
+  channels: 3
+
+  image_size: [256, 256]
+
+  normalization:
+    enabled: true
+
+    # Exact normalization statistics are not specified
+    # in the manuscript.
+    mean: null
+    std: null
+
+# ------------------------------------------------------------
+# Dataset Configuration
+# ------------------------------------------------------------
+
+dataset:
+
+  name: TXL-PBC
+
+  root: datasets/TXL-PBC
+
+  annotation_format: yolo
+
+  classes:
+    - RBC
+    - WBC
+    - PL
+
+  number_of_classes: 3
+
+  total_images: 1260
+
+  total_annotations: 18143
+
+  annotation_counts:
+    RBC: 16302
+    WBC: 1298
+    PL: 543
+
+  # The dataset section of the manuscript reports
+  # 882 training, 252 validation and 126 test images.
+  #
+  # The training configuration table separately reports
+  # 70/15/15. This discrepancy requires confirmation.
+  #
+  # The following values follow the dataset section.
+
+  split:
+    train: 0.70
+    validation: 0.20
+    test: 0.10
+
+  split_counts:
+    train: 882
+    validation: 252
+    test: 126
+
+  split_unit: image
+
+  preserve_original_partitions: true
+
+# ------------------------------------------------------------
+# Detector Configuration
+# ------------------------------------------------------------
+
+detector:
+
+  name: NormYOLO
+
+  number_of_classes: 3
+
+  classes:
+    - RBC
+    - WBC
+    - PL
+
+  abnormal_classes_in_detector: false
+
+  backbone:
+    type: elastic_convolution
+    number_of_blocks: 5
+
+  neck:
+    elastic_fpn: true
+    panet: true
+
+  detection_heads:
+    number: 3
+    levels:
+      - small
+      - medium
+      - large
+
+# ------------------------------------------------------------
+# Model Scaling
+# ------------------------------------------------------------
+
+model_scaling:
+
+  depth_scaling:
+    - 0.75
+    - 1.00
+    - 1.25
+
+  width_scaling:
+    - 0.50
+    - 1.00
+    - 1.50
+
+# ------------------------------------------------------------
+# Training Configuration
+# ------------------------------------------------------------
+
+training:
+
+  epochs: 100
+
+  # Not specified in the manuscript.
+  batch_size: null
+
+  # Not specified in the manuscript.
+  optimizer: null
+
+  learning_rate: null
+
+  weight_decay: null
+
+  scheduler: null
+
+  gradient_clipping: null
+
+  save_best_checkpoint: true
+
+  monitor: validation_loss
+
+# ------------------------------------------------------------
+# Data Augmentation
+# ------------------------------------------------------------
+
+augmentation:
+
+  enabled: true
+
+  # Reported scaling range.
+  scale:
+    minimum: 0.9
+    maximum: 1.1
+
+  # Reported translation range.
+  translation:
+    fraction: 0.1
+
+  # Reported rotation range.
+  rotation:
+    degrees: 15
+
+  horizontal_flip: null
+  vertical_flip: null
+  brightness: null
+  contrast: null
+  saturation: null
+
+  # Additional augmentation parameters are not
+  # specified in the manuscript.
+
+# ------------------------------------------------------------
+# Normality Reference Modeling
+# ------------------------------------------------------------
+
+normality:
+
+  enabled: true
+
+  feature_extraction:
+    method: roi_aligned
+    feature_dimension: null
+
+  reference_classes:
+    - RBC
+    - WBC
+    - PL
+
+  reference_statistics:
+    mean: true
+    covariance: true
+
+  distance_metric: mahalanobis
+
+  # Covariance stabilization method and coefficient
+  # are not specified in the manuscript.
+  covariance_regularization: null
+
+# ------------------------------------------------------------
+# Threshold Calibration
+# ------------------------------------------------------------
+
+threshold_calibration:
+
+  enabled: true
+
+  method: percentile
+
+  calibration_data: normal_validation_samples
+
+  use_external_abnormal_samples: false
+
+  # Percentile probabilities are not specified
+  # in the manuscript.
+  upper_tail_probability:
+    RBC: null
+    WBC: null
+    PL: null
+
+  # Reported operating thresholds in the manuscript.
+  reported_thresholds:
+    RBC: 0.60
+    WBC: 0.65
+    PL: 0.55
+
+# ------------------------------------------------------------
+# Final Abnormality Categories
+# ------------------------------------------------------------
+
+abnormality_mapping:
+
+  RBC:
+    normal: RBC
+    abnormal: ARBC
+
+  WBC:
+    normal: WBC
+    abnormal: AWBC
+
+  PL:
+    normal: PL
+    abnormal: APL
+
+  abnormal_categories_are_derived: true
+
+# ------------------------------------------------------------
+# External Evaluation
+# ------------------------------------------------------------
+
+external_evaluation:
+
+  enabled: true
+
+  dataset: ASH_Image_Bank
+
+  root: datasets/ASH
+
+  use_for_training: false
+
+  use_for_normality_reference: false
+
+  use_for_threshold_calibration: false
+
+  use_for_final_evaluation: true
+
+# ------------------------------------------------------------
+# Detection Evaluation
+# ------------------------------------------------------------
+
+detection_evaluation:
+
+  metrics:
+    - precision
+    - recall
+    - map50
+    - map50_95
+
+# ------------------------------------------------------------
+# Open-Set Evaluation
+# ------------------------------------------------------------
+
+abnormality_evaluation:
+
+  metrics:
+    - precision
+    - recall
+    - f1_score
+    - auroc
+
+# ------------------------------------------------------------
+# Model Complexity
+# ------------------------------------------------------------
+
+model_complexity:
+
+  reported_parameters_millions: 12.7
+
+  reported_gflops: 30.8
+
+  # These are comparison targets from the manuscript,
+  # not values enforced by the configuration.
+  verify_after_model_construction: true
+
+# ------------------------------------------------------------
+# Output Directories
+# ------------------------------------------------------------
+
+output:
+
+  root: outputs
+
+  checkpoints: outputs/checkpoints
+
+  logs: outputs/logs
+
+  predictions: outputs/predictions
+
+  figures: results/figures
+
+  metrics: results/metrics
+
+  normality_references: outputs/normality_references
+
+  calibrated_thresholds: outputs/thresholds

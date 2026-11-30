@@ -1,0 +1,282 @@
+# ============================================================
+# NormYOLO - Dataset Configuration
+# ============================================================
+# Primary dataset: TXL-PBC
+# External evaluation: ASH Image Bank
+# Annotation format: YOLO
+# ============================================================
+
+# ------------------------------------------------------------
+# Primary Dataset
+# ------------------------------------------------------------
+
+dataset:
+
+  name: TXL-PBC
+
+  root: datasets/TXL-PBC
+
+  image_directory: images
+
+  label_directory: labels
+
+  annotation_format: yolo
+
+  image_extension: null
+
+  label_extension: .txt
+
+# ------------------------------------------------------------
+# Dataset Composition
+# ------------------------------------------------------------
+
+composition:
+
+  total_images: 1260
+
+  total_annotations: 18143
+
+  source_datasets:
+
+    BCCD:
+      images: 160
+
+    BCDD:
+      images: 100
+
+    PBC:
+      images: 500
+
+    Raabin_WBC:
+      images: 500
+
+  annotations:
+
+    RBC: 16302
+
+    WBC: 1298
+
+    PL: 543
+
+# ------------------------------------------------------------
+# Detector Class Mapping
+# ------------------------------------------------------------
+
+classes:
+
+  number_of_classes: 3
+
+  names:
+    0: RBC
+    1: WBC
+    2: PL
+
+  abnormal_classes: false
+
+  derived_categories:
+
+    ARBC:
+      base_class: RBC
+
+    AWBC:
+      base_class: WBC
+
+    APL:
+      base_class: PL
+
+# ------------------------------------------------------------
+# Dataset Partition
+# ------------------------------------------------------------
+
+split:
+
+  unit: image
+
+  preserve_original_partitions: true
+
+  # The dataset subsection of the manuscript reports
+  # 70/20/10 and 882/252/126 images.
+  #
+  # The training configuration table reports 70/15/15.
+  # This discrepancy must be checked against the
+  # actual experimental image lists.
+
+  train:
+    directory: train
+    images: images/train
+    labels: labels/train
+    percentage: 70
+    expected_images: 882
+
+  validation:
+    directory: val
+    images: images/val
+    labels: labels/val
+    percentage: 20
+    expected_images: 252
+
+  test:
+    directory: test
+    images: images/test
+    labels: labels/test
+    percentage: 10
+    expected_images: 126
+
+# ------------------------------------------------------------
+# Image Processing
+# ------------------------------------------------------------
+
+preprocessing:
+
+  resize:
+
+    enabled: true
+
+    height: 256
+
+    width: 256
+
+    interpolation: null
+
+  color_channels: RGB
+
+  normalization:
+
+    enabled: true
+
+    mean: null
+
+    std: null
+
+  bounding_boxes:
+
+    format: xywh
+
+    normalized_coordinates: true
+
+    transform_with_image_resize: true
+
+# ------------------------------------------------------------
+# Training Data
+# ------------------------------------------------------------
+
+training:
+
+  dataset: TXL-PBC
+
+  annotation_source: original_yolo_annotations
+
+  classes:
+    - RBC
+    - WBC
+    - PL
+
+  use_normal_base_classes: true
+
+  use_abnormal_classes: false
+
+  build_normality_reference: true
+
+  normality_reference_source: training_cells
+
+# ------------------------------------------------------------
+# Validation Data
+# ------------------------------------------------------------
+
+validation:
+
+  dataset: TXL-PBC
+
+  use_for_model_selection: true
+
+  use_for_threshold_calibration: true
+
+  calibration_samples: normal_cells
+
+  use_external_abnormal_samples: false
+
+# ------------------------------------------------------------
+# Internal Testing
+# ------------------------------------------------------------
+
+testing:
+
+  dataset: TXL-PBC
+
+  split: test
+
+  use_for_final_detection_evaluation: true
+
+  use_for_training: false
+
+  use_for_normality_reference: false
+
+  use_for_threshold_calibration: false
+
+# ------------------------------------------------------------
+# External Evaluation Dataset
+# ------------------------------------------------------------
+
+external:
+
+  name: ASH_Image_Bank
+
+  root: datasets/ASH
+
+  role: external_open_set_evaluation
+
+  use_for_training: false
+
+  use_for_validation: false
+
+  use_for_normality_reference: false
+
+  use_for_threshold_calibration: false
+
+  use_for_evaluation: true
+
+  reference_labels:
+
+    required: true
+
+    level: cell
+
+    # Exact ASH annotation format is not specified
+    # in the manuscript.
+    format: null
+
+# ------------------------------------------------------------
+# Data Separation
+# ------------------------------------------------------------
+
+data_separation:
+
+  preserve_image_level_split: true
+
+  prevent_cross_partition_image_overlap: true
+
+  prevent_external_data_training: true
+
+  prevent_external_data_calibration: true
+
+  patient_level_independence_verified: false
+
+# ------------------------------------------------------------
+# Dataset Validation
+# ------------------------------------------------------------
+
+validation_checks:
+
+  verify_image_label_pairs: true
+
+  verify_class_ids: true
+
+  verify_bounding_box_coordinates: true
+
+  verify_image_dimensions: true
+
+  verify_split_counts: true
+
+  verify_duplicate_images: true
+
+  reject_invalid_annotations: true
